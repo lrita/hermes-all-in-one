@@ -89,12 +89,21 @@ RUN echo "export PATH=${PATH}:\$PATH" > /etc/profile.d/adding_path.sh \
 # ------------------------------------------------------------------------------
 # 对 hermes-agent 源码打补丁
 #
-# 仅应用 dingtalk.patch（只修改 plugins/platforms/dingtalk/adapter.py 的
-# _standalone_send，加入机器人 API 主动发送与 webhook 回退）；不使用
-# dingtalk2.patch，避免引入 tests/website 等基础镜像中不存在的文件。
+# 目前应用两个互不影响的补丁：
+# - dingtalk.patch：只修改 plugins/platforms/dingtalk/adapter.py 的
+#   _standalone_send，加入机器人 API 主动发送与 webhook 回退；不使用
+#   dingtalk2.patch，避免引入 tests/website 等基础镜像中不存在的文件。
+# - web-search-limit-20.patch：针对 hermes-agent bf0203a794（官方镜像源码
+#   版本）生成，只修改 tools/web_tools.py，把 web_search 工具默认返回条数从
+#   5 提升到 20，共 5 行：schema 描述中的默认条数、limit 参数描述、schema
+#   default、web_search_tool 签名默认值、handler 兜底默认值。上游改动相关
+#   代码后补丁会失效，需按新版本 commit 重新生成。
+# - 补丁文件用一条 COPY 拷入；两个补丁各自单独 RUN 应用，某个补丁因上游源码
+#   变化失效时，构建日志能直接定位到具体是哪一步失败。
 # ------------------------------------------------------------------------------
-COPY patch/dingtalk.patch /opt/hermes/patch/dingtalk.patch
+COPY patch/dingtalk.patch patch/web-search-limit-20.patch /opt/hermes/patch/
 RUN cd /opt/hermes && patch -p1 < patch/dingtalk.patch
+RUN cd /opt/hermes && patch -p1 < patch/web-search-limit-20.patch
 
 # ------------------------------------------------------------------------------
 # 拷贝 s6-overlay 服务配置

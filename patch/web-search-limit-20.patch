@@ -1,0 +1,44 @@
+diff --git a/tools/web_tools.py b/tools/web_tools.py
+index 41433df175..db6698de3c 100644
+--- a/tools/web_tools.py
++++ b/tools/web_tools.py
+@@ -299,7 +299,7 @@ def _finish_debug(call_name: str, debug_call_data: dict, error_msg: Optional[str
+     return None if error_msg is None else tool_error(error_msg)
+ 
+ 
+-def web_search_tool(query: str, limit: int = 5) -> str:
++def web_search_tool(query: str, limit: int = 20) -> str:
+     """Search the web via the configured backend.
+ 
+     Returns a JSON string ``{"success": bool, "data": {"web": [{"title", "url", "description", "position"},
+@@ -514,7 +514,7 @@ from tools.registry import registry, tool_error
+ 
+ WEB_SEARCH_SCHEMA = {
+     "name": "web_search",
+-    "description": "Search the web for information. Returns up to 5 results by default with titles, URLs, and descriptions. The query is passed through to the configured backend, so operators such as site:domain, filetype:pdf, intitle:word, -term, and \"exact phrase\" may work when the backend supports them.",
++    "description": "Search the web for information. Returns up to 20 results by default with titles, URLs, and descriptions. The query is passed through to the configured backend, so operators such as site:domain, filetype:pdf, intitle:word, -term, and \"exact phrase\" may work when the backend supports them.",
+     "parameters": {
+         "type": "object",
+         "properties": {
+@@ -524,10 +524,10 @@ WEB_SEARCH_SCHEMA = {
+             },
+             "limit": {
+                 "type": "integer",
+-                "description": "Maximum number of results to return. Defaults to 5.",
++                "description": "Maximum number of results to return. Defaults to 20.",
+                 "minimum": 1,
+                 "maximum": 100,
+-                "default": 5
++                "default": 20
+             }
+         },
+         "required": ["query"]
+@@ -558,7 +558,7 @@ WEB_EXTRACT_SCHEMA = {
+ 
+ registry.register(
+     name="web_search", toolset="web", schema=WEB_SEARCH_SCHEMA,
+-    handler=lambda args, **kw: web_search_tool(args.get("query", ""), limit=args.get("limit", 5)),
++    handler=lambda args, **kw: web_search_tool(args.get("query", ""), limit=args.get("limit", 20)),
+     check_fn=check_web_api_key, requires_env=_web_requires_env(), emoji="🔍",
+     max_result_size_chars=100_000,
+ )
